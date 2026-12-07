@@ -10,16 +10,28 @@
            Scope="perMachine"
            Compressed="yes">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of SHA-256 Shell Extension is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of SHA-256 Shell Extension is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <!-- Keep Restart Manager enabled but do not force Explorer or other apps to shut down. -->
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
 
+    <!-- On uninstall, unconditionally remove the shell extension registration.
+         This also cleans up registrations left behind by previous revisions
+         that used a different component GUID (or were registered manually). -->
+    <Binary Id="UninstallCa" SourceFile="$(var.BuildDir)\uninstall_ca.dll" />
+    <CustomAction Id="CleanupShellRegistration"
+                  BinaryRef="UninstallCa"
+                  DllEntry="CleanupShellRegistration"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="SHA256 Shell Extension">
         <Component Id="MainComponent"
-                   Guid="{0A41D156-6166-4CD1-B1B9-8A87404AC4C1}"
+                   Guid="{24C45CF3-E727-430D-B14F-594C2FFAF235}"
                    Bitness="always64">
           <File Id="ShellDll"
                 Source="$(var.BuildDir)\sha256shell.dll"
@@ -58,5 +70,9 @@
     </Feature>
 
     <UIRef Id="QsUI" />
+
+    <InstallExecuteSequence>
+      <Custom Action="CleanupShellRegistration" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
   </Package>
 </Wix>

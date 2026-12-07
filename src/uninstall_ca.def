@@ -1,0 +1,3 @@
+LIBRARY uninstall_ca
+EXPORTS
+    CleanupShellRegistration

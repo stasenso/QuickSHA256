@@ -88,12 +88,16 @@ function Sign-Artifact {
 $buildDirectory = (Resolve-Path $BuildDir).Path
 $shellDll = Join-Path $buildDirectory 'sha256shell.dll'
 $shaDll = Join-Path $buildDirectory 'sha-256.dll'
+$uninstallCaDll = Join-Path $buildDirectory 'uninstall_ca.dll'
 
 if (-not (Test-Path $shellDll)) {
     throw "sha256shell.dll was not found in $buildDirectory. Build the DLL first."
 }
 if (-not (Test-Path $shaDll)) {
     throw "sha-256.dll was not found in $buildDirectory. Build the DLL first."
+}
+if (-not (Test-Path $uninstallCaDll)) {
+    throw "uninstall_ca.dll was not found in $buildDirectory. Build the DLL first."
 }
 
 $wix = Resolve-WixTool $WixPath

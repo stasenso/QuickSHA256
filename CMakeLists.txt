@@ -118,6 +118,20 @@ endfunction()
 
 copy_native_runtime(sha256shell)
 
+# Self-contained MSI custom action that removes the shell registration on
+# uninstall. It deliberately has no dependency on sha-256.dll so it can run
+# even after the product DLLs are gone.
+add_library(uninstall_ca SHARED
+    src/uninstall_ca.c
+    src/uninstall_ca.def)
+target_compile_definitions(uninstall_ca PRIVATE
+    WIN32_LEAN_AND_MEAN UNICODE _UNICODE _WIN32_WINNT=0x0A00)
+target_compile_options(uninstall_ca PRIVATE /W4 /utf-8)
+target_link_libraries(uninstall_ca PRIVATE advapi32)
+set_target_properties(uninstall_ca PROPERTIES
+    OUTPUT_NAME "uninstall_ca"
+    PREFIX "")
+
 enable_testing()
 
 function(add_project_test name)
@@ -182,6 +196,6 @@ add_custom_target(installer
             -CertificatePath "${SHA256_SIGN_CERT}"
             -CertificatePassword "${SHA256_SIGN_PASSWORD}"
             -TimestampUrl "${SHA256_SIGN_TIMESTAMP}"
-    DEPENDS sha256shell
+    DEPENDS sha256shell uninstall_ca
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${SHA256_MSI_NAME}"
     VERBATIM)
