@@ -1,0 +1,3 @@
+[submodule "SHA256"]
+	path = SHA256
+	url = ssh://git@git.enso.pro:2222/StasEnso/SHA256.git
