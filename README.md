@@ -43,6 +43,7 @@
 │   ├── path_util.c/.h      длинные пути и проверка обычного файла
 │   ├── clipboard.c/.h
 │   ├── guids.c/.h          постоянный CLSID
+│   ├── uninstall_ca.c/.def self-contained Custom Action очистки реестра при удалении
 │   └── module_state.h
 │
 ├── resources/
@@ -51,7 +52,9 @@
 │   └── version.rc
 │
 ├── installer/
-│   └── product.wxs         WiX 4
+│   ├── product.wxs         WiX 4 (пакет, файлы, реестр)
+│   ├── ui.wxs              WiX 4 (пользовательский интерфейс)
+│   └── license.rtf         «кошачья» лицензия
 │
 ├── scripts/
 │   ├── build.ps1
@@ -251,7 +254,7 @@ certutil -hashfile .\file.bin SHA256
 
 ## MSI-установщик
 
-Используется WiX Toolset **4.0.4**. Исходник: [installer/product.wxs](installer/product.wxs).
+Используется WiX Toolset **4.0.4**. Исходники: [installer/product.wxs](installer/product.wxs) (пакет, файлы, реестр) и [installer/ui.wxs](installer/ui.wxs) (пользовательский интерфейс), лицензия — [installer/license.rtf](installer/license.rtf).
 
 Сборка:
 
@@ -269,11 +272,20 @@ build\SHA256-Shell-Extension-1.0.0-x64.msi
 
 - устанавливает `sha256shell.dll` и `sha-256.dll` в `Program Files\SHA256 Shell Extension`;
 - использует 64-битное представление реестра (компонент `Bitness="always64"`);
-- регистрирует COM-сервер и Property Sheet Handler декларативно, без `regsvr32` и Custom Actions;
+- регистрирует COM-сервер и Property Sheet Handler декларативно, без `regsvr32`;
+- на удалении дополнительно запускает self-contained Custom Action `CleanupShellRegistration`, который безусловно удаляет ключи CLSID, PropertySheetHandlers и Approved — в том числе записи, оставшиеся от предыдущих ревизий с другим `Guid` компонента или от ручного `regsvr32`;
 - создаёт запись в списке установленных приложений;
 - поддерживает repair, обновление предыдущих версий (`MajorUpgrade`), тихую установку и удаление;
-- использует постоянные `UpgradeCode` и `Guid` компонента;
+- при обновлении удаляет и предыдущую ревизию **с той же версией** (`AllowSameVersionUpgrades="yes"`) — сборки одной версии корректно заменяют друг друга;
+- использует постоянные `ProductCode`, `UpgradeCode`; `Guid` компонента меняется при изменении состава компонента, чтобы MSI не считал компонент общим между ревизиями;
 - задаёт `MSIRESTARTMANAGERCONTROL=DisableShutdown`, чтобы не завершать принудительно Explorer; Windows Installer/Restart Manager отложит замену занятого файла до перезапуска.
+
+Интерактивный мастер (тексты на русском, codepage 1251):
+
+- первый шаг — выбор действия: **Установить / Обновить** или **Удалить** (удаление доступно, когда программа уже установлена);
+- лицензионное соглашение — «Соглашение об использовании и поглаживании» (кошачья лицензия из [installer/license.rtf](installer/license.rtf));
+- выбор папки установки со стандартным диалогом обзора и проверкой пути;
+- экран готовности и индикатор хода с отдельными заголовками для установки и удаления.
 
 Регистрируемые ключи:
 
@@ -289,11 +301,22 @@ CLSID: `{8D3C8759-014A-44A3-AC2B-CF1ECB71599B}`.
 
 ### Установка и удаление
 
+Интерактивно (первый запуск MSI — мастер с выбором действия, лицензией и папкой установки):
+
 ```powershell
 msiexec /i build\SHA256-Shell-Extension-1.0.0-x64.msi
+```
+
+Тихо:
+
+```powershell
 msiexec /i build\SHA256-Shell-Extension-1.0.0-x64.msi /qn
 msiexec /x build\SHA256-Shell-Extension-1.0.0-x64.msi /qn
 ```
+
+Удалить программу можно также из мастера: запустите MSI и на первом шаге выберите **Удалить**, либо через «Программы и компоненты».
+
+Кнопка **Удалить** в мастере доступна, когда уже установлен именно этот `ProductCode`. Если на машине осталась предыдущая ревизия с другим `ProductCode`, не нужно удалять её вручную: запустите мастер и выберите **Установить / Обновить** — `MajorUpgrade` найдёт её по `UpgradeCode` и удалит автоматически (в том числе ревизию с той же версией `1.0.0`).
 
 Требуются права администратора (per-machine, HKLM).
 
@@ -344,5 +367,7 @@ regsvr32 /s /u build\Release\sha256shell.dll
 - `dumpbin /dependents`: у `sha256shell.dll` нет зависимостей от `VCRUNTIME*.dll`/`MSVCP*.dll`; `sha-256.dll` не имеет зависимостей;
 - экспорты `sha256shell.dll`: `DllCanUnloadNow`, `DllGetClassObject`, `DllRegisterServer`, `DllUnregisterServer`;
 - MSI собран, `wix msi validate` завершился успешно; административная установка (`msiexec /a`) извлекла обе DLL; таблицы MSI подтверждают `ALLUSERS=1`, 64-битный компонент (`Attributes=256`), файлы, CLSID, InprocServer32, ThreadingModel, PropertySheetHandlers и Approved;
+- таблица `Upgrade` содержит строку с `VersionMax=1.0.0` включительно (`AllowSameVersionUpgrades`), поэтому `RemoveExistingProducts` (последовательность 1401, до установки файлов) удаляет и предыдущую ревизию той же версии; deferred Custom Action `CleanupShellRegistration` (тип 3137, `Impersonate=no`) запланирован перед `RemoveFiles` при `REMOVE="ALL"` и безусловно удаляет регистрацию оболочки;
+- в MSI присутствует пользовательский UI (мастер на русском, codepage 1251): выбор «Установить / Обновить» или «Удалить», лицензионное соглашение с «кошачьей» лицензией (встроенный RTF), выбор папки установки с обзором и проверкой пути, отдельные заголовки хода установки и удаления;
 - цифровая подпись не проверялась: сертификат не предоставлен;
 - интерактивная проверка в настоящем Explorer, установка/обновление/удаление MSI через HKLM, сетевые/съёмные носители, DPI 200% и файлы в сотни гигабайт автоматически не выполнялись — для них приведён ручной чек-лист выше.
