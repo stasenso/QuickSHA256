@@ -1,0 +1,96 @@
+#pragma code_page(65001)
+
+#include <windows.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDD_SHA256_PAGE_EN DIALOGEX 0, 0, 300, 160
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "SHA-256:", -1, 7, 7, 60, 8
+    EDITTEXT        IDC_DIGEST_EDIT, 7, 17, 286, 14, ES_AUTOHSCROLL | ES_READONLY | WS_TABSTOP
+    PUSHBUTTON      "Copy", IDC_COPY_BUTTON, 7, 37, 60, 14
+    PUSHBUTTON      "Recalculate", IDC_RECALC_BUTTON, 72, 37, 70, 14
+    PUSHBUTTON      "Cancel", IDC_CANCEL_BUTTON, 147, 37, 60, 14
+    LTEXT           "Reference SHA-256:", -1, 7, 60, 100, 8
+    EDITTEXT        IDC_REFERENCE_EDIT, 7, 70, 200, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT           "-", IDC_RESULT_TEXT, 212, 72, 81, 10, SS_CENTER
+    CONTROL         "", IDC_PROGRESS, "msctls_progress32", WS_BORDER, 7, 92, 286, 10
+    LTEXT           "0%", IDC_PERCENT_TEXT, 7, 106, 40, 8
+    LTEXT           "", IDC_SPEED_TEXT, 52, 106, 100, 8
+    LTEXT           "Ready.", IDC_STATUS_TEXT, 7, 120, 286, 28, SS_LEFT
+END
+
+LANGUAGE LANG_RUSSIAN, SUBLANG_RUSSIAN_RUSSIA
+
+IDD_SHA256_PAGE_RU DIALOGEX 0, 0, 300, 160
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "SHA-256:", -1, 7, 7, 60, 8
+    EDITTEXT        IDC_DIGEST_EDIT, 7, 17, 286, 14, ES_AUTOHSCROLL | ES_READONLY | WS_TABSTOP
+    PUSHBUTTON      "Копировать", IDC_COPY_BUTTON, 7, 37, 60, 14
+    PUSHBUTTON      "Пересчитать", IDC_RECALC_BUTTON, 72, 37, 70, 14
+    PUSHBUTTON      "Отмена", IDC_CANCEL_BUTTON, 147, 37, 60, 14
+    LTEXT           "Эталонная сумма:", -1, 7, 60, 100, 8
+    EDITTEXT        IDC_REFERENCE_EDIT, 7, 70, 200, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT           "-", IDC_RESULT_TEXT, 212, 72, 81, 10, SS_CENTER
+    CONTROL         "", IDC_PROGRESS, "msctls_progress32", WS_BORDER, 7, 92, 286, 10
+    LTEXT           "0%", IDC_PERCENT_TEXT, 7, 106, 40, 8
+    LTEXT           "", IDC_SPEED_TEXT, 52, 106, 100, 8
+    LTEXT           "Готово.", IDC_STATUS_TEXT, 7, 120, 286, 28, SS_LEFT
+END
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+STRINGTABLE
+BEGIN
+    IDS_STATUS_READY            "Ready."
+    IDS_STATUS_CALCULATING      "Calculating SHA-256…"
+    IDS_STATUS_DONE             "Calculation complete."
+    IDS_STATUS_CANCELLED        "Calculation cancelled."
+    IDS_STATUS_CANCELLING       "Cancelling…"
+    IDS_STATUS_OPEN_ERROR_FMT   "Could not open the file (error %lu)."
+    IDS_STATUS_READ_ERROR_FMT   "Could not read the file (error %lu)."
+    IDS_STATUS_FILE_CHANGED     "The file changed during calculation. The result is not a reliable digest of its original state."
+    IDS_STATUS_TOO_LARGE        "The file is too large for SHA-256 (the limit is 2^61 bytes)."
+    IDS_STATUS_OUT_OF_MEMORY    "Not enough memory to calculate the digest."
+    IDS_STATUS_HASH_ERROR       "The SHA-256 calculation failed."
+    IDS_STATUS_INTERNAL_ERROR   "Internal error. Recalculate to try again."
+    IDS_STATUS_COPIED           "Digest copied to the clipboard."
+    IDS_STATUS_COPY_ERROR_FMT   "Could not copy the digest (error %lu)."
+    IDS_RESULT_NONE             "—"
+    IDS_RESULT_WAITING          "…"
+    IDS_RESULT_MATCH            "Match"
+    IDS_RESULT_MISMATCH         "Mismatch"
+    IDS_RESULT_INVALID          "Invalid SHA-256"
+    IDS_RESULT_UNRELIABLE       "Not reliable"
+END
+
+LANGUAGE LANG_RUSSIAN, SUBLANG_RUSSIAN_RUSSIA
+
+STRINGTABLE
+BEGIN
+    IDS_STATUS_READY            "Готово."
+    IDS_STATUS_CALCULATING      "Вычисление SHA-256…"
+    IDS_STATUS_DONE             "Вычисление завершено."
+    IDS_STATUS_CANCELLED        "Вычисление отменено."
+    IDS_STATUS_CANCELLING       "Отмена…"
+    IDS_STATUS_OPEN_ERROR_FMT   "Не удалось открыть файл (код %lu)."
+    IDS_STATUS_READ_ERROR_FMT   "Не удалось прочитать файл (код %lu)."
+    IDS_STATUS_FILE_CHANGED     "Файл изменён во время вычисления. Результат не является достоверной суммой исходного состояния."
+    IDS_STATUS_TOO_LARGE        "Файл слишком велик для SHA-256 (предел — 2^61 байт)."
+    IDS_STATUS_OUT_OF_MEMORY    "Недостаточно памяти для вычисления суммы."
+    IDS_STATUS_HASH_ERROR       "Ошибка вычисления SHA-256."
+    IDS_STATUS_INTERNAL_ERROR   "Внутренняя ошибка. Повторите вычисление."
+    IDS_STATUS_COPIED           "Сумма скопирована в буфер обмена."
+    IDS_STATUS_COPY_ERROR_FMT   "Не удалось скопировать сумму (код %lu)."
+    IDS_RESULT_NONE             "—"
+    IDS_RESULT_WAITING          "…"
+    IDS_RESULT_MATCH            "Совпадает"
+    IDS_RESULT_MISMATCH         "Не совпадает"
+    IDS_RESULT_INVALID          "Неверный SHA-256"
+    IDS_RESULT_UNRELIABLE       "Недостоверно"
+END
