@@ -1,7 +1,12 @@
 /build/
 /build-sha-ni/
+/build-app/
 /.vs/
 /out/
 /artifacts/
 *.msi
+*.wixobj
+*.wixpdb
+*.user
+*.suo
 CMakeUserPresets.json
