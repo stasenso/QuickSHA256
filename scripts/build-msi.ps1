@@ -107,6 +107,10 @@ Sign-Artifact $shaDll
 
 $source = Join-Path $PSScriptRoot '..\installer\product.wxs'
 $source = (Resolve-Path $source).Path
+$uiSource = Join-Path $PSScriptRoot '..\installer\ui.wxs'
+$uiSource = (Resolve-Path $uiSource).Path
+$licenseRtf = Join-Path $PSScriptRoot '..\installer\license.rtf'
+$licenseRtf = (Resolve-Path $licenseRtf).Path
 $outputFull = [System.IO.Path]::GetFullPath($OutputPath)
 $outputDirectory = Split-Path -Parent $outputFull
 if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
@@ -116,10 +120,13 @@ if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
 $wixArguments = @(
     'build',
     '-arch', 'x64',
+    '-ext', 'WixToolset.UI.wixext/4.0.4',
     '-d', "BuildDir=$buildDirectory",
     '-d', "ProductVersion=$Version",
+    '-d', "LicenseRtf=$licenseRtf",
     '-o', $outputFull,
-    $source
+    $source,
+    $uiSource
 )
 & $wix @wixArguments
 if ($LASTEXITCODE -ne 0) {

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <UI Id="QsUI">
+      <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="ErrorDialog" Value="QsErrorDlg" />
+      <Property Id="ARPNOMODIFY" Value="1" />
+
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+
+      <!-- Modal error dialog referenced by the ErrorDialog property. -->
+      <Dialog Id="QsErrorDlg" X="50" Y="50" Width="270" Height="105" ErrorDialog="yes" Title="[ProductName]">
+        <Control Id="ErrorText" Type="Text" X="48" Y="15" Width="205" Height="60" Text="Текст сообщения об ошибке" NoPrefix="yes" TabSkip="no" />
+        <Control Id="Y" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="&amp;Да" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorYes" />
+        </Control>
+        <Control Id="A" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="Прервать" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorAbort" />
+        </Control>
+        <Control Id="C" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="Отмена" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorCancel" />
+        </Control>
+        <Control Id="I" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="&amp;Пропустить" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorIgnore" />
+        </Control>
+        <Control Id="N" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="&amp;Нет" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorNo" />
+        </Control>
+        <Control Id="O" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="OK" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorOk" />
+        </Control>
+        <Control Id="R" Type="PushButton" X="100" Y="80" Width="56" Height="17" Text="&amp;Повторить" TabSkip="yes">
+          <Publish Event="EndDialog" Value="ErrorRetry" />
+        </Control>
+        <Control Id="ErrorIcon" Type="Icon" X="15" Y="15" Width="24" Height="24" Text="WixUI_Ico_Info" Disabled="yes" FixedSize="yes" IconSize="32" ToolTip="Информация" TabSkip="yes" />
+      </Dialog>
+
+      <!-- First dialog: choose between install/update and uninstall. -->
+      <Dialog Id="QsModeDlg" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="WixUI_Bmp_Banner" Disabled="yes" TabSkip="no" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="340" Height="15" Text="{\WixUI_Font_Title}Установка [ProductName]" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="20" Text="Выберите действие." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="InstallButton" Type="PushButton" X="40" Y="65" Width="200" Height="17" Text="&amp;Установить / Обновить" TabSkip="no" Default="yes">
+          <Publish Event="NewDialog" Value="QsLicenseDlg" />
+        </Control>
+        <Control Id="InstallText" Type="Text" X="60" Y="85" Width="280" Height="20" Text="Установить или обновить [ProductName]." TabSkip="yes" />
+        <Control Id="RemoveButton" Type="PushButton" X="40" Y="130" Width="200" Height="17" Text="&amp;Удалить" DisableCondition="NOT Installed" TabSkip="no">
+          <Publish Property="WixUI_InstallMode" Value="Remove" />
+          <Publish Event="NewDialog" Value="QsVerifyReadyDlg" />
+        </Control>
+        <Control Id="RemoveText" Type="Text" X="60" Y="150" Width="280" Height="20" Text="Удалить [ProductName] с этого компьютера." HideCondition="NOT Installed" TabSkip="yes" />
+        <Control Id="RemoveDisabledText" Type="Text" X="60" Y="150" Width="280" Height="20" Text="Программа не установлена." Hidden="yes" ShowCondition="NOT Installed" TabSkip="yes" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" Disabled="yes" TabSkip="no" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Cat license agreement. -->
+      <Dialog Id="QsLicenseDlg" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="WixUI_Bmp_Banner" Disabled="yes" TabSkip="no" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="300" Height="15" Text="{\WixUI_Font_Title}Лицензионное соглашение" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Text="Внимательно прочитайте соглашение ниже." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="LicenseText" Type="ScrollableText" X="20" Y="60" Width="330" Height="140" Sunken="yes" TabSkip="no">
+          <Text SourceFile="$(var.LicenseRtf)" />
+        </Control>
+        <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="20" Y="207" Width="330" Height="18" Text="&amp;Я принимаю условия соглашения" Property="LicenseAccepted" CheckBoxValue="1" TabSkip="no" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" TabSkip="no">
+          <Publish Event="NewDialog" Value="QsModeDlg" />
+        </Control>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" EnableCondition="LicenseAccepted = &quot;1&quot;" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" TabSkip="no" Default="yes">
+          <Publish Condition="LicenseAccepted = &quot;1&quot;" Event="NewDialog" Value="QsInstallDirDlg" />
+          <Publish Condition="1 OR CostingComplete = 1" Event="SpawnWaitDialog" Value="WaitForCostingDlg" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Installation folder selection. -->
+      <Dialog Id="QsInstallDirDlg" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="WixUI_Bmp_Banner" Disabled="yes" TabSkip="no" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="300" Height="15" Text="{\WixUI_Font_Title}Папка установки" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="340" Height="15" Text="Нажмите «Далее», чтобы установить в папку по умолчанию, или «Изменить...», чтобы выбрать другую." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="FolderLabel" Type="Text" X="20" Y="60" Width="290" Height="30" Text="Установить [ProductName] в:" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Folder" Type="PathEdit" X="20" Y="100" Width="320" Height="18" Indirect="yes" Property="WIXUI_INSTALLDIR" TabSkip="no" />
+        <Control Id="ChangeFolder" Type="PushButton" X="20" Y="120" Width="56" Height="17" Text="&amp;Изменить..." TabSkip="no">
+          <Publish Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" TabSkip="no">
+          <Publish Event="NewDialog" Value="QsLicenseDlg" />
+        </Control>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" TabSkip="no" Default="yes">
+          <Publish Event="SetTargetPath" Value="[WIXUI_INSTALLDIR]" />
+          <Publish Condition="NOT WIXUI_DONTVALIDATEPATH" Event="DoAction" Value="WixUIValidatePath_X64" />
+          <Publish Condition="NOT WIXUI_DONTVALIDATEPATH AND WIXUI_INSTALLDIR_VALID&lt;&gt;&quot;1&quot;" Event="SpawnDialog" Value="InvalidDirDlg" />
+          <Publish Condition="WIXUI_DONTVALIDATEPATH OR WIXUI_INSTALLDIR_VALID=&quot;1&quot;" Event="NewDialog" Value="QsVerifyReadyDlg" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Ready to install / remove. -->
+      <Dialog Id="QsVerifyReadyDlg" X="50" Y="50" Width="370" Height="270" TrackDiskSpace="yes" Title="[ProductName]">
+        <Control Id="Install" Type="PushButton" X="212" Y="243" Width="80" Height="17" Text="&amp;Установить" Disabled="yes" Hidden="yes" ElevationShield="yes" EnableCondition="NOT Installed" ShowCondition="NOT Installed AND ALLUSERS" DefaultCondition="NOT Installed" TabSkip="no">
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" Event="SpawnDialog" Value="OutOfRbDiskDlg" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EnableRollback" Value="False" />
+          <Publish Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" Event="SpawnDialog" Value="OutOfDiskDlg" />
+        </Control>
+        <Control Id="InstallNoShield" Type="PushButton" X="212" Y="243" Width="80" Height="17" Text="&amp;Установить" Disabled="yes" Hidden="yes" EnableCondition="NOT Installed" ShowCondition="NOT Installed AND NOT ALLUSERS" DefaultCondition="NOT Installed" TabSkip="no">
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" Event="SpawnDialog" Value="OutOfRbDiskDlg" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EnableRollback" Value="False" />
+          <Publish Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" Event="SpawnDialog" Value="OutOfDiskDlg" />
+        </Control>
+        <Control Id="Remove" Type="PushButton" X="212" Y="243" Width="80" Height="17" Text="&amp;Удалить" Disabled="yes" Hidden="yes" ElevationShield="yes" EnableCondition="WixUI_InstallMode = &quot;Remove&quot;" ShowCondition="WixUI_InstallMode = &quot;Remove&quot; AND ALLUSERS" DefaultCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="no">
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="Remove" Value="All" />
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" Event="SpawnDialog" Value="OutOfRbDiskDlg" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EnableRollback" Value="False" />
+          <Publish Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" Event="SpawnDialog" Value="OutOfDiskDlg" />
+        </Control>
+        <Control Id="RemoveNoShield" Type="PushButton" X="212" Y="243" Width="80" Height="17" Text="&amp;Удалить" Disabled="yes" Hidden="yes" EnableCondition="WixUI_InstallMode = &quot;Remove&quot;" ShowCondition="WixUI_InstallMode = &quot;Remove&quot; AND NOT ALLUSERS" DefaultCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="no">
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="Remove" Value="All" />
+          <Publish Condition="OutOfDiskSpace &lt;&gt; 1" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" Event="SpawnDialog" Value="OutOfRbDiskDlg" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EndDialog" Value="Return" />
+          <Publish Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" Event="EnableRollback" Value="False" />
+          <Publish Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" Event="SpawnDialog" Value="OutOfDiskDlg" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="156" Y="243" Width="56" Height="17" Text="&amp;Назад" TabSkip="no">
+          <Publish Event="NewDialog" Value="QsModeDlg" />
+        </Control>
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="WixUI_Bmp_Banner" Disabled="yes" TabSkip="no" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="InstallTitle" Type="Text" X="15" Y="15" Width="300" Height="15" Text="{\WixUI_Font_Title}Всё готово к установке [ProductName]" Hidden="yes" Transparent="yes" NoPrefix="yes" ShowCondition="NOT Installed" TabSkip="yes" />
+        <Control Id="InstallText" Type="Text" X="25" Y="70" Width="320" Height="80" Text="Нажмите «Установить», чтобы начать установку. Нажмите «Назад», чтобы изменить настройки, или «Отмена», чтобы выйти из мастера." Hidden="yes" ShowCondition="NOT Installed" TabSkip="yes" />
+        <Control Id="RemoveTitle" Type="Text" X="15" Y="15" Width="300" Height="15" Text="{\WixUI_Font_Title}Всё готово к удалению [ProductName]" Hidden="yes" Transparent="yes" NoPrefix="yes" ShowCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="yes" />
+        <Control Id="RemoveText" Type="Text" X="25" Y="70" Width="320" Height="80" Text="Нажмите «Удалить», чтобы удалить [ProductName] с этого компьютера. Нажмите «Назад», чтобы изменить выбор, или «Отмена», чтобы выйти из мастера." Hidden="yes" NoPrefix="yes" ShowCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Progress dialog with Russian installing/removing titles. -->
+      <Dialog Id="QsProgressDlg" X="50" Y="50" Width="370" Height="270" Modeless="yes" Title="[ProductName]">
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Default="yes" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" Text="WixUI_Bmp_Banner" Disabled="yes" TabSkip="no" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" Disabled="yes" TabSkip="no" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="ActionText" Type="Text" X="70" Y="100" Width="285" Height="10" TabSkip="yes">
+          <Subscribe Event="ActionText" Attribute="Text" />
+        </Control>
+        <Control Id="TextInstalling" Type="Text" X="20" Y="65" Width="330" Height="35" Text="Подождите, пока мастер установит [ProductName]." Hidden="yes" NoPrefix="yes" ShowCondition="NOT Installed OR (Installed AND (RESUME OR Preselected) AND NOT PATCH)" TabSkip="yes" />
+        <Control Id="TitleInstalling" Type="Text" X="20" Y="15" Width="330" Height="15" Text="{\WixUI_Font_Title}Установка [ProductName]" Hidden="yes" Transparent="yes" NoPrefix="yes" ShowCondition="NOT Installed OR (Installed AND (RESUME OR Preselected) AND NOT PATCH)" TabSkip="yes" />
+        <Control Id="TextRemoving" Type="Text" X="20" Y="65" Width="330" Height="35" Text="Подождите, пока мастер удалит [ProductName]." Hidden="yes" NoPrefix="yes" ShowCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="yes" />
+        <Control Id="TitleRemoving" Type="Text" X="20" Y="15" Width="330" Height="15" Text="{\WixUI_Font_Title}Удаление [ProductName]" Hidden="yes" Transparent="yes" NoPrefix="yes" ShowCondition="WixUI_InstallMode = &quot;Remove&quot;" TabSkip="yes" />
+        <Control Id="ProgressBar" Type="ProgressBar" X="20" Y="115" Width="330" Height="10" Text="Готово" Disabled="yes" ProgressBlocks="yes" TabSkip="yes">
+          <Subscribe Event="SetProgress" Attribute="Progress" />
+        </Control>
+        <Control Id="StatusLabel" Type="Text" X="20" Y="100" Width="50" Height="10" Text="Состояние:" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Preparing dialog shown while costing is running. -->
+      <Dialog Id="QsPrepareDlg" X="50" Y="50" Width="370" Height="270" Modeless="yes" Title="[ProductName]">
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Default="yes" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" Text="WixUI_Bmp_Dialog" Disabled="yes" TabSkip="no" />
+        <Control Id="Description" Type="Text" X="135" Y="70" Width="220" Height="20" Text="Подождите, пока мастер подготовится к установке." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Text="{\WixUI_Font_Bigger}Вас приветствует мастер установки [ProductName]" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" Disabled="yes" TabSkip="yes" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="ActionData" Type="Text" X="135" Y="125" Width="220" Height="30" Transparent="yes" NoPrefix="yes" TabSkip="yes">
+          <Subscribe Event="ActionData" Attribute="Text" />
+        </Control>
+        <Control Id="ActionText" Type="Text" X="135" Y="100" Width="220" Height="20" Transparent="yes" NoPrefix="yes" TabSkip="yes">
+          <Subscribe Event="ActionText" Attribute="Text" />
+        </Control>
+      </Dialog>
+
+      <!-- Success exit dialog. -->
+      <Dialog Id="QsExitDlg" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Finish" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Готово" TabSkip="no" Default="yes" Cancel="yes">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" Disabled="yes" TabSkip="no" />
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" Text="WixUI_Bmp_Dialog" Disabled="yes" TabSkip="no" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
+        <Control Id="Description" Type="Text" X="135" Y="70" Width="220" Height="80" Text="Мастер установки [ProductName] завершён. Нажмите «Готово», чтобы выйти." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Text="{\WixUI_Font_Bigger}Установка [ProductName] завершена" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+        <Control Id="OptionalText" Type="Text" X="135" Y="110" Width="220" Height="80" Text="[WIXUI_EXITDIALOGOPTIONALTEXT]" Hidden="yes" Transparent="yes" NoPrefix="yes" ShowCondition="WIXUI_EXITDIALOGOPTIONALTEXT AND NOT Installed" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Fatal error dialog. -->
+      <Dialog Id="QsFatalError" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Finish" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Готово" TabSkip="no" Default="yes" Cancel="yes">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" Disabled="yes" TabSkip="no" />
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" Text="WixUI_Bmp_Dialog" Disabled="yes" TabSkip="no" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
+        <Control Id="Description" Type="Text" X="135" Y="70" Width="220" Height="80" Text="Мастер установки [ProductName] был прерван из-за ошибки. Система не была изменена. Чтобы установить программу позже, запустите мастер ещё раз. Нажмите «Готово», чтобы выйти." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Text="{\WixUI_Font_Bigger}Мастер установки [ProductName] был прерван" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+      </Dialog>
+
+      <!-- User-exit dialog. -->
+      <Dialog Id="QsUserExit" X="50" Y="50" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Finish" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Готово" TabSkip="no" Default="yes" Cancel="yes">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" Disabled="yes" TabSkip="no" />
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" Text="WixUI_Bmp_Dialog" Disabled="yes" TabSkip="no" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
+        <Control Id="Description" Type="Text" X="135" Y="70" Width="220" Height="80" Text="Установка [ProductName] была прервана. Система не была изменена. Чтобы установить программу позже, запустите мастер ещё раз. Нажмите «Готово», чтобы выйти." Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Text="{\WixUI_Font_Bigger}Установка [ProductName] прервана" Transparent="yes" NoPrefix="yes" TabSkip="yes" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
+      </Dialog>
+
+      <!-- Reuse the standard auxiliary dialogs from WixToolset.UI.wixext. -->
+      <DialogRef Id="BrowseDlg" />
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="InvalidDirDlg" />
+      <DialogRef Id="WaitForCostingDlg" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="OutOfDiskDlg" />
+      <DialogRef Id="OutOfRbDiskDlg" />
+
+    </UI>
+
+    <AdminUISequence>
+      <Show Dialog="QsFatalError" OnExit="error" />
+      <Show Dialog="QsUserExit" OnExit="cancel" />
+      <Show Dialog="QsExitDlg" OnExit="success" />
+    </AdminUISequence>
+
+    <InstallUISequence>
+      <Show Dialog="QsFatalError" OnExit="error" />
+      <Show Dialog="QsUserExit" OnExit="cancel" />
+      <Show Dialog="QsExitDlg" OnExit="success" />
+      <Show Dialog="QsPrepareDlg" Before="AppSearch" />
+      <Show Dialog="QsModeDlg" Before="QsProgressDlg" />
+      <Show Dialog="QsProgressDlg" Before="ExecuteAction" />
+    </InstallUISequence>
+  </Fragment>
+</Wix>

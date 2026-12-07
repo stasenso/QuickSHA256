@@ -3,7 +3,9 @@
   <Package Name="SHA-256 Shell Extension"
            Manufacturer="QuickSHA256"
            Version="$(var.ProductVersion)"
-           Language="1033"
+           Language="1049"
+           Codepage="1251"
+           ProductCode="{7CC4FBB6-A3A0-48F4-8450-B631EEBD0BEA}"
            UpgradeCode="{B46F654F-7E20-43AF-A13F-A6531FABDF3F}"
            Scope="perMachine"
            Compressed="yes">
@@ -54,5 +56,7 @@
     <Feature Id="MainFeature" Title="SHA-256 Shell Extension" Level="1">
       <ComponentRef Id="MainComponent" />
     </Feature>
+
+    <UIRef Id="QsUI" />
   </Package>
 </Wix>
