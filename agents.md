@@ -229,3 +229,62 @@ tests\run.cmd sha-ni   :: SHA-NI, Windows
 3. Приложение `QuickSHA256` собирать только под x64 и распространять `.dll`/`.so` вместе с ним.
 4. Для переносимой поставки использовать software-сборку; SHA-NI включать только при гарантии поддержки CPU/ОС.
 5. Артефакты и временные файлы держать в игнорируемых каталогах, не коммитить в субмодуль.
+
+## Приложение QuickSHA256: реализация
+
+Вокруг субмодуля `SHA256/` реализовано расширение оболочки: COM in-process server + вкладка свойств + потоковое хеширование + MSI. Исходники субмодуля не изменялись, пин `f34a63b` сохранён.
+
+Ключевые файлы:
+
+| Путь | Назначение |
+|---|---|
+| [CMakeLists.txt](CMakeLists.txt) | сборка DLL, тестов, imported-цель `sha256_native`, цель `installer` |
+| [CMakePresets.json](CMakePresets.json) | пресеты VS 2022 x64, Debug/Release, SHA-NI, installer |
+| [src/hash_worker.c](src/hash_worker.c) | `HashFileW` (1 MiB, 64-bit, отмена, file-change) и `HashJob` (поток + снимок + PostMessage) |
+| [src/property_page.c](src/property_page.c) | диалог вкладки, состояния, сравнение, копирование, пересчёт, отмена |
+| [src/shell_extension.c](src/shell_extension.c) | `IShellExtInit`/`IShellPropSheetExt`, отбор ровно одного обычного файла |
+| [src/dllmain.c](src/dllmain.c) | `DllGetClassObject`, `DllCanUnloadNow`, `DllRegisterServer`/`Unregister` |
+| [resources/dialogs.rc](resources/dialogs.rc) | EN/RU диалоги, строки, `#pragma code_page(65001)` |
+| [installer/product.wxs](installer/product.wxs) | WiX 4.0.4, per-machine, 64-bit registry, MajorUpgrade |
+| [tests/test_ui.c](tests/test_ui.c) | реальные modeless property sheet для двух файлов одновременно |
+
+CLSID: `{8D3C8759-014A-44A3-AC2B-CF1ECB71599B}`. Артефакт: `sha256shell.dll` + `sha-256.dll`; MSI: `SHA256-Shell-Extension-1.0.0-x64.msi`.
+
+### Команды
+
+```powershell
+cmake --preset vs2022-x64
+cmake --build --preset release
+ctest --preset release
+cmake --build --preset installer
+```
+
+SHA-NI: `vs2022-x64-sha-ni`, `release-sha-ni`, `ctest --preset release-sha-ni`.
+Debug: `cmake --build --preset debug`, `ctest --preset debug`.
+Скрипты: `scripts/build.ps1` (DLL/тесты), `scripts/build-msi.ps1` (WiX/подпись).
+Опционально >4 ГБ: `$env:SHA256_TEST_LARGE_FILE='1'; .\build\Release\test_file_hash.exe`.
+
+### Важные находки
+
+- В `WM_INITDIALOG` property sheet-страницы `lParam` — это указатель на `PROPSHEETPAGEW`, а не на пользовательский `lParam`. Контекст брать из `((PROPSHEETPAGEW*)lParam)->lParam`.
+- `GWLP_USERDATA` и `DWLP_USER` в диалоге страницы использует оболочка/COMCTL32. Свой `PageContext` хранить через `SetPropW(...)` и удалять `RemovePropW` в `WM_NCDESTROY`.
+- `CreatePropertySheetPageW` создаёт диалог страницы сразу: `WM_INITDIALOG` приходит до возврата из `AddPages`, поэтому `PROPSHEETPAGEW` должен быть полностью заполнен до вызова.
+- Прогресс/скорость обновлять из рабочего потока только через снимок под `CRITICAL_SECTION` + `PostMessageW` (не чаще 100 мс).
+- `DllCanUnloadNow` должен учитывать не только COM-объекты, но и `HashWorkerCount()`.
+- Статическая CRT: `dumpbin /dependents` не должен показывать `VCRUNTIME*`/`MSVCP*`.
+- `InitCommonControlsEx` в этой среде возвращает FALSE, но классы `msctls_progress32`/`SysTabControl32` работают; для проверки прогресса надёжнее `PBM_SETPOS`/`PBM_GETPOS`, а не `PBM_GETRANGE`.
+- `wix msi validate` проходит; таблицу `Registry` удобнее проверять через `wix msi decompile`, т.к. `Key`/`Name` — зарезервированные слова в MSI SQL.
+- Полная установка MSI требует прав администратора; административная (`msiexec /a`) работает без них и проверяет payload.
+
+### Проверено
+
+- Release, Debug, Release-SHA-NI: 5/5 CTest в каждой конфигурации.
+- `ui_page`: два параллельных property sheet, вкладка `SHA-256`, дайджесты `abc` и 64×`a`, сравнение без учёта регистра, несовпадение, неверный формат, копирование, пересчёт, закрытие, `DllCanUnloadNow == S_OK`.
+- `SHA256_TEST_LARGE_FILE=1`: 370 проверок, 5 GiB разреженный файл, дайджест совпал с `hashlib`.
+- MSI: WiX 4.0.4, `wix msi validate` exit 0, административная установка извлекла обе DLL; `ALLUSERS=1`, 64-битный компонент (`Attributes=256`), все ключи реестра на месте.
+- Экспорты DLL: `DllCanUnloadNow`, `DllGetClassObject`, `DllRegisterServer`, `DllUnregisterServer`; лишних зависимостей нет.
+
+### Не проверено автоматически
+
+Реальный Explorer, установка/обновление/удаление MSI через HKLM, сетевые и съёмные носители, DPI 200%, файлы в сотни гигабайт, цифровая подпись (нет сертификата). Чек-лист — в [README.md](README.md).
+
