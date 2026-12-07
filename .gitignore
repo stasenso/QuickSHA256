@@ -1,0 +1,7 @@
+/build/
+/build-sha-ni/
+/.vs/
+/out/
+/artifacts/
+*.msi
+CMakeUserPresets.json
