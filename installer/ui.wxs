@@ -241,6 +241,10 @@
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" Disabled="yes" TabSkip="yes" />
       </Dialog>
 
+      <!-- Custom UI must supply the navigation events for the shared browse dialog. -->
+      <Publish Dialog="BrowseDlg" Control="OK" Event="SetTargetPath" Value="[_BrowseProperty]" Order="1" />
+      <Publish Dialog="BrowseDlg" Control="OK" Event="EndDialog" Value="Return" Order="2" />
+
       <!-- Reuse the standard auxiliary dialogs from WixToolset.UI.wixext. -->
       <DialogRef Id="BrowseDlg" />
       <DialogRef Id="CancelDlg" />
