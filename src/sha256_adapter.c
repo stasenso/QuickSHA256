@@ -16,6 +16,18 @@ static unsigned HexValue(wchar_t value)
     return (unsigned)(value - L'A') + 10u;
 }
 
+const wchar_t *Sha256AdapterBackendName(void)
+{
+    switch (Sha256GetBackend()) {
+    case SHA256_BACKEND_SOFTWARE:
+        return L"Software";
+    case SHA256_BACKEND_SHA_NI:
+        return L"SHA-NI";
+    default:
+        return L"—";
+    }
+}
+
 int Sha256AdapterInit(Sha256Adapter *adapter)
 {
     if (adapter == 0)

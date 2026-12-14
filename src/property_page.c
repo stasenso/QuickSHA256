@@ -532,6 +532,7 @@ static INT_PTR HandleInitDialog(HWND dialog, LPARAM lparam)
     SendDlgItemMessageW(dialog, IDC_PROGRESS, PBM_SETRANGE32, 0, 1000);
     SendDlgItemMessageW(dialog, IDC_PROGRESS, PBM_SETPOS, 0, 0);
 
+    (void)SetDlgItemTextW(dialog, IDC_BACKEND_TEXT, Sha256AdapterBackendName());
     SetLocalizedText(dialog, IDC_STATUS_TEXT, IDS_STATUS_READY);
     SetLocalizedText(dialog, IDC_RESULT_TEXT, IDS_RESULT_NONE);
     (void)SetDlgItemTextW(dialog, IDC_DIGEST_EDIT, L"");

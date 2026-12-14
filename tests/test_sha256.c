@@ -256,7 +256,20 @@ static void CheckHexHelpers(void)
 
 int main(void)
 {
+    int backend = Sha256GetBackend();
+    printf("Native backend: %s\n", backend == SHA256_BACKEND_SHA_NI
+                                      ? "SHA-NI" : "Software");
+    ++g_checks;
+    TEST_CHECK(backend == SHA256_BACKEND_SOFTWARE || backend == SHA256_BACKEND_SHA_NI,
+               "unexpected native backend");
+    ++g_checks;
+    TEST_CHECK(wcscmp(Sha256AdapterBackendName(),
+                      backend == SHA256_BACKEND_SHA_NI ? L"SHA-NI" : L"Software") == 0,
+               "backend name does not match the loaded DLL");
+
     CheckVectors();
+    ++g_checks;
+    TEST_CHECK(Sha256GetBackend() == backend, "backend changed after hashing");
     CheckErrorContract();
     CheckHexHelpers();
 

@@ -12,6 +12,7 @@
 #include <wchar.h>
 
 #include "guids.h"
+#include "sha-256.h"
 #include "resource.h"
 #include "test_util.h"
 
@@ -218,6 +219,12 @@ static void CloseInstance(PageInstance *instance)
 
 static void CheckControls(HWND page)
 {
+    wchar_t backend[32];
+    (void)GetDlgItemTextW(page, IDC_BACKEND_TEXT, backend, ARRAYSIZE(backend));
+    ++g_checks;
+    TEST_CHECK(wcscmp(backend, Sha256GetBackend() == SHA256_BACKEND_SHA_NI
+                                  ? L"SHA-NI" : L"Software") == 0,
+               "backend label does not match the loaded DLL");
     ++g_checks;
     TEST_CHECK(GetDlgItem(page, IDC_PROGRESS) != 0,
                "progress control is missing");

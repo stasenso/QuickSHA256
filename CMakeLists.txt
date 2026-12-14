@@ -15,7 +15,10 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-option(SHA256_USE_SHA_NI "Use the SHA-NI build of the SHA256 submodule" OFF)
+option(SHA256_USE_SHA_NI "Deprecated compatibility option; backend is selected at runtime" OFF)
+if(SHA256_USE_SHA_NI)
+    message(WARNING "SHA256_USE_SHA_NI is ignored: the DLL automatically selects SHA-NI or Software.")
+endif()
 set(SHA256_SIGN_CERT "" CACHE FILEPATH "Optional PFX certificate for signing")
 set(SHA256_SIGN_PASSWORD "" CACHE STRING "Optional PFX password")
 set(SHA256_SIGN_TIMESTAMP "http://timestamp.digicert.com" CACHE STRING "Authenticode timestamp URL")
@@ -41,15 +44,12 @@ set(SHA256_BUILD_DIR "${CMAKE_BINARY_DIR}/sha256")
 set(SHA256_OBJECT "${SHA256_BUILD_DIR}/sha-256.obj")
 set(SHA256_DLL "${SHA256_BUILD_DIR}/sha-256.dll")
 set(SHA256_IMPLIB "${SHA256_BUILD_DIR}/sha-256.lib")
-set(SHA256_EXTRA_FLAGS)
-if(SHA256_USE_SHA_NI)
-    list(APPEND SHA256_EXTRA_FLAGS "/DSHA256_USE_SHA_NI")
-endif()
+
 
 add_custom_command(
     OUTPUT "${SHA256_OBJECT}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${SHA256_BUILD_DIR}"
-    COMMAND "${ML64_EXECUTABLE}" /nologo /c /Cp ${SHA256_EXTRA_FLAGS}
+    COMMAND "${ML64_EXECUTABLE}" /nologo /c /Cp
             "/Fo${SHA256_OBJECT}" "${SHA256_ROOT}/windows/sha-256.asm"
     DEPENDS "${SHA256_ROOT}/windows/sha-256.asm"
     VERBATIM)
@@ -167,7 +167,7 @@ add_dependencies(test_com sha256shell)
 add_test(NAME com_server COMMAND test_com $<TARGET_FILE:sha256shell>)
 
 add_project_test(test_ui tests/test_ui.c src/guids.c src/path_util.c)
-target_link_libraries(test_ui PRIVATE comctl32 shell32 ole32 uuid)
+target_link_libraries(test_ui PRIVATE sha256_native comctl32 shell32 ole32 uuid)
 copy_native_runtime(test_ui)
 add_dependencies(test_ui sha256shell)
 add_test(NAME ui_page COMMAND test_ui $<TARGET_FILE:sha256shell>)

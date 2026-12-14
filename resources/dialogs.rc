@@ -18,6 +18,7 @@ BEGIN
     EDITTEXT        IDC_REFERENCE_EDIT, 7, 70, 200, 14, ES_AUTOHSCROLL | WS_TABSTOP
     LTEXT           "-", IDC_RESULT_TEXT, 212, 72, 81, 10, SS_CENTER
     CONTROL         "", IDC_PROGRESS, "msctls_progress32", WS_BORDER, 7, 92, 286, 10
+    RTEXT           "", IDC_BACKEND_TEXT, 193, 7, 100, 8
     LTEXT           "0%", IDC_PERCENT_TEXT, 7, 106, 40, 8
     LTEXT           "", IDC_SPEED_TEXT, 52, 106, 100, 8
     LTEXT           "Ready.", IDC_STATUS_TEXT, 7, 120, 286, 28, SS_LEFT
@@ -40,6 +41,7 @@ BEGIN
     CONTROL         "", IDC_PROGRESS, "msctls_progress32", WS_BORDER, 7, 92, 286, 10
     LTEXT           "0%", IDC_PERCENT_TEXT, 7, 106, 40, 8
     LTEXT           "", IDC_SPEED_TEXT, 52, 106, 100, 8
+    RTEXT           "", IDC_BACKEND_TEXT, 193, 7, 100, 8
     LTEXT           "Готово.", IDC_STATUS_TEXT, 7, 120, 286, 28, SS_LEFT
 END
 

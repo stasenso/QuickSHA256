@@ -16,6 +16,7 @@ typedef struct Sha256Adapter {
     int active;
 } Sha256Adapter;
 
+const wchar_t *Sha256AdapterBackendName(void);
 int Sha256AdapterInit(Sha256Adapter *adapter);
 int Sha256AdapterUpdate(Sha256Adapter *adapter, const void *data, uint64_t size);
 int Sha256AdapterFinal(Sha256Adapter *adapter,
