@@ -126,7 +126,7 @@
 - Visual Studio 2022 Build Tools с рабочей нагрузкой «Desktop development with C++» (MSVC, MASM `ml64`, Windows SDK);
 - CMake 3.21 или новее;
 - PowerShell 5.1 или новее;
-- WiX Toolset 4.0.4 — только для MSI (в проверенном окружении установлен как `dotnet tool install --global wix --version 4.0.4`);
+- WiX Toolset и `WixToolset.UI.wixext` той же версии — только для MSI; текущая проверенная версия — **7.0.1** (подробнее ниже);
 - Python 3.9+ — только для дополнительных проверок/сравнения (не требуется для сборки и CTest).
 
 Сборка DLL и тестов не требует WiX.
@@ -254,7 +254,27 @@ certutil -hashfile .\file.bin SHA256
 
 ## MSI-установщик
 
-Используется WiX Toolset **4.0.4**. Исходники: [installer/product.wxs](installer/product.wxs) (пакет, файлы, реестр) и [installer/ui.wxs](installer/ui.wxs) (пользовательский интерфейс), лицензия — [installer/license.rtf](installer/license.rtf).
+Скрипт определяет версию выбранного `wix` через `--version` и передаёт `WixToolset.UI.wixext/<версия>` явно, без привязки к 4.0.4. Суффикс метаданных сборки (например, `+642f1a0`) не входит в версию расширения. Допускаются стабильные CLI WiX 4–7; это не гарантия совместимости каждой версии: текущая сборка проверена с **7.0.1**, исторические проверки с 4.0.4 перечислены ниже. Предварительные релизы и будущие major-версии требуют отдельной проверки и отклоняются.
+
+Пример первоначальной установки (если WiX ещё не установлен):
+
+```powershell
+dotnet tool install --global wix --version 7.0.1
+wix --version
+wix extension add -g WixToolset.UI.wixext/7.0.1
+```
+
+Если WiX уже установлен, переустанавливать его не нужно: установите расширение **точно той же версии**, используя тот же исполняемый файл. Скрипт проверяет локальный и глобальный кеши расширений в текущем рабочем каталоге, не скачивает пакеты и при отсутствии расширения выводит готовую команду установки. Только явно запущенная команда `extension add` обращается к источнику пакетов.
+
+Поиск инструмента: `-WixPath`, затем `PATH`, затем `%USERPROFILE%\.dotnet\tools\wix.exe`. Неверный явный `-WixPath` вызывает ошибку, а не переключение на другой WiX. Прямая сборка из готовых DLL:
+
+```powershell
+.\scripts\build-msi.ps1 -BuildDir .\build\Release -OutputPath .\build\QuickSHA256.msi -WixPath 'C:\Program Files\WiX Toolset v7.0\bin\wix.exe'
+```
+
+Исходники сохраняют namespace `http://wixtoolset.org/schemas/v4/wxs`: WiX 7.0.1 принимает его, заменять `v4` на `v7` не нужно. Пользовательский UI использует диалоги и `WixUIValidatePath_X64` из UI extension; совместимость этих символов нужно проверять при обновлении WiX. Сборка и `wix msi validate` с 7.0.1 проверены; остаётся предупреждение ICE61 из-за намеренного `AllowSameVersionUpgrades="yes"`. Интерактивная установка, обновление и удаление с этой версией автоматически не проверялись.
+
+Исходники: [installer/product.wxs](installer/product.wxs) (пакет, файлы, реестр) и [installer/ui.wxs](installer/ui.wxs) (пользовательский интерфейс), лицензия — [installer/license.rtf](installer/license.rtf).
 
 Сборка:
 

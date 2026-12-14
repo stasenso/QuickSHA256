@@ -245,7 +245,7 @@ tests\run.cmd sha-ni   :: SHA-NI, Windows
 | [src/shell_extension.c](src/shell_extension.c) | `IShellExtInit`/`IShellPropSheetExt`, отбор ровно одного обычного файла |
 | [src/dllmain.c](src/dllmain.c) | `DllGetClassObject`, `DllCanUnloadNow`, `DllRegisterServer`/`Unregister` |
 | [resources/dialogs.rc](resources/dialogs.rc) | EN/RU диалоги, строки, `#pragma code_page(65001)` |
-| [installer/product.wxs](installer/product.wxs) | WiX 4.0.4, per-machine, 64-bit registry, MajorUpgrade |
+| [installer/product.wxs](installer/product.wxs) | WiX v4 schema (сборка с WiX 7.0.1), per-machine, 64-bit registry, MajorUpgrade |
 | [tests/test_ui.c](tests/test_ui.c) | реальные modeless property sheet для двух файлов одновременно |
 
 CLSID: `{8D3C8759-014A-44A3-AC2B-CF1ECB71599B}`. Артефакт: `sha256shell.dll` + `sha-256.dll`; MSI: `SHA256-Shell-Extension-1.0.0-x64.msi`.
@@ -262,6 +262,8 @@ cmake --build --preset installer
 SHA-NI: `vs2022-x64-sha-ni`, `release-sha-ni`, `ctest --preset release-sha-ni`.
 Debug: `cmake --build --preset debug`, `ctest --preset debug`.
 Скрипты: `scripts/build.ps1` (DLL/тесты), `scripts/build-msi.ps1` (WiX/подпись).
+`build-msi.ps1` определяет версию выбранного WiX и требует UI extension точно той же версии в локальном или глобальном кеше; автоматической загрузки нет. Допускаются стабильные CLI 4–7, но не заявляется проверка всех релизов. Текущая прямая сборка из готовых DLL проверена с 7.0.1; `wix msi validate` оставляет ICE61 (намеренные same-version upgrades). В custom UI явно заданы события кнопки OK для `BrowseDlg`. Namespace v4 сохраняется. CMake в текущем окружении не найден; интерактивная установка с WiX 7 не проверена.
+
 Опционально >4 ГБ: `$env:SHA256_TEST_LARGE_FILE='1'; .\build\Release\test_file_hash.exe`.
 
 ### Важные находки

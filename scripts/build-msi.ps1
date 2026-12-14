@@ -16,8 +16,11 @@ $ErrorActionPreference = 'Stop'
 function Resolve-WixTool {
     param([string]$Candidate)
 
-    if ($Candidate -and (Test-Path $Candidate)) {
-        return (Resolve-Path $Candidate).Path
+    if ($Candidate) {
+        if (-not (Test-Path -LiteralPath $Candidate -PathType Leaf)) {
+            throw "WiX executable was not found: $Candidate. Correct -WixPath or omit it to search PATH."
+        }
+        return (Resolve-Path -LiteralPath $Candidate).Path
     }
 
     $command = Get-Command wix -ErrorAction SilentlyContinue
@@ -30,7 +33,7 @@ function Resolve-WixTool {
         return $dotnetTool
     }
 
-    throw 'WiX Toolset 4 was not found. Install it with: dotnet tool install --global wix --version 4.0.4'
+    throw 'WiX Toolset was not found. Install a supported modern WiX release (for example: dotnet tool install --global wix --version 7.0.1), or specify -WixPath.'
 }
 
 function Resolve-SignTool {
@@ -101,10 +104,39 @@ if (-not (Test-Path $uninstallCaDll)) {
 }
 
 $wix = Resolve-WixTool $WixPath
-& $wix --version
+$versionOutput = & $wix --version
 if ($LASTEXITCODE -ne 0) {
     throw 'WiX Toolset did not report its version.'
 }
+# Informational versions include a commit suffix that is not part of the NuGet version.
+$versionText = ($versionOutput -join "`n").Trim()
+if ($versionText -notmatch '^(?<release>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+[0-9A-Za-z.-]+)?$') {
+    throw "Unrecognized WiX version: $versionText"
+}
+$wixVersion = $Matches.release
+$wixMajor = [int]($wixVersion.Split('.')[0])
+if ($wixMajor -lt 4 -or $wixMajor -gt 7 -or $wixVersion.Contains('-')) {
+    throw "WiX $wixVersion is outside the supported stable CLI range (4 through 7). Validate installer compatibility before using this release."
+}
+$uiExtension = "WixToolset.UI.wixext/$wixVersion"
+$extensionPattern = '^WixToolset\.UI\.wixext\s+' + [regex]::Escape($wixVersion) + '\s*$'
+$extensionFound = $false
+foreach ($scope in @('local', 'global')) {
+    $listArguments = @('extension', 'list')
+    if ($scope -eq 'global') {
+        $listArguments += '-g'
+    }
+    $extensions = & $wix @listArguments
+    if ($LASTEXITCODE -eq 0 -and ($extensions | Where-Object { $_ -match $extensionPattern })) {
+        $extensionFound = $true
+        break
+    }
+}
+if (-not $extensionFound) {
+    $quotedWix = $wix.Replace("'", "''")
+    throw "Required UI extension $uiExtension was not found in the local or global WiX cache. Install it explicitly with: & '$quotedWix' extension add -g $uiExtension . Then rerun the build. No extensions were downloaded."
+}
+Write-Host "Using WiX $wixVersion with $uiExtension"
 
 Sign-Artifact $shellDll
 Sign-Artifact $shaDll
@@ -124,7 +156,7 @@ if ($outputDirectory -and -not (Test-Path $outputDirectory)) {
 $wixArguments = @(
     'build',
     '-arch', 'x64',
-    '-ext', 'WixToolset.UI.wixext/4.0.4',
+    '-ext', $uiExtension,
     '-d', "BuildDir=$buildDirectory",
     '-d', "ProductVersion=$Version",
     '-d', "LicenseRtf=$licenseRtf",
