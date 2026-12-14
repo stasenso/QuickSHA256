@@ -3,6 +3,7 @@
 #include <commctrl.h>
 #include <prsht.h>
 #include <strsafe.h>
+#include <uxtheme.h>
 
 #include <wchar.h>
 #include <wctype.h>
@@ -616,6 +617,11 @@ INT_PTR CALLBACK PropertyPageProc(HWND dialog, UINT message, WPARAM wparam,
             return (INT_PTR)GetSysColorBrush(COLOR_WINDOW);
         }
 
+        /* Paint the actual page background, including themed textures, rather
+           than assuming that a property sheet uses COLOR_3DFACE. */
+        if (FAILED(DrawThemeParentBackground(control, dc, NULL)))
+            return FALSE;
+
         SetBkMode(dc, TRANSPARENT);
         if (control_id == IDC_RESULT_TEXT && context != 0) {
             SetTextColor(dc, context->result_color);
@@ -624,8 +630,14 @@ INT_PTR CALLBACK PropertyPageProc(HWND dialog, UINT message, WPARAM wparam,
         } else {
             SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
         }
-        return (INT_PTR)GetSysColorBrush(COLOR_3DFACE);
+        return (INT_PTR)GetStockObject(HOLLOW_BRUSH);
     }
+
+    case WM_THEMECHANGED:
+    case WM_SYSCOLORCHANGE:
+        (void)RedrawWindow(dialog, NULL, NULL,
+                           RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+        return FALSE;
 
     case WM_DPICHANGED:
         if (context != 0) {

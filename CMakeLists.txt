@@ -103,7 +103,7 @@ target_compile_definitions(sha256shell PRIVATE
     WIN32_LEAN_AND_MEAN UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 target_compile_options(sha256shell PRIVATE /W4 /utf-8)
 target_link_libraries(sha256shell PRIVATE
-    sha256_core comctl32 shell32 ole32 uuid advapi32 user32 gdi32)
+    sha256_core comctl32 shell32 ole32 uuid advapi32 user32 gdi32 uxtheme)
 set_target_properties(sha256shell PROPERTIES
     OUTPUT_NAME "sha256shell"
     PREFIX "")
