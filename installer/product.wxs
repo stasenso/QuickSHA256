@@ -5,7 +5,7 @@
            Version="$(var.ProductVersion)"
            Language="1049"
            Codepage="1251"
-           ProductCode="{7CC4FBB6-A3A0-48F4-8450-B631EEBD0BEA}"
+           ProductCode="*"
            UpgradeCode="{B46F654F-7E20-43AF-A13F-A6531FABDF3F}"
            Scope="perMachine"
            Compressed="yes">

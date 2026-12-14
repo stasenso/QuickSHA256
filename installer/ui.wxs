@@ -52,7 +52,8 @@
           <Publish Event="NewDialog" Value="QsVerifyReadyDlg" />
         </Control>
         <Control Id="RemoveText" Type="Text" X="60" Y="150" Width="280" Height="20" Text="Удалить [ProductName] с этого компьютера." HideCondition="NOT Installed" TabSkip="yes" />
-        <Control Id="RemoveDisabledText" Type="Text" X="60" Y="150" Width="280" Height="20" Text="Программа не установлена." Hidden="yes" ShowCondition="NOT Installed" TabSkip="yes" />
+        <Control Id="RemoveDisabledText" Type="Text" X="60" Y="150" Width="280" Height="20" Text="Программа не установлена." Hidden="yes" ShowCondition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" TabSkip="yes" />
+                <Control Id="UpgradeDetectedText" Type="Text" X="40" Y="180" Width="300" Height="40" Text="Обнаружена установленная версия. Нажмите «Установить / Обновить», чтобы заменить её версией [ProductVersion]. Удалять предыдущую версию вручную не нужно." Hidden="yes" ShowCondition="WIX_UPGRADE_DETECTED" TabSkip="yes" />
         <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Назад" Disabled="yes" TabSkip="no" />
         <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Text="&amp;Далее" Disabled="yes" TabSkip="no" />
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Text="Отмена" TabSkip="no" Cancel="yes">
