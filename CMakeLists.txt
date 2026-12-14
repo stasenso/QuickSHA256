@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(QuickSHA256 VERSION 1.0.0 LANGUAGES C RC)
+project(QuickSHA256 VERSION 1.2.0 LANGUAGES C RC)
 
 if(NOT WIN32)
     message(FATAL_ERROR "SHA-256 Shell Extension supports Windows only.")
