@@ -183,19 +183,17 @@ else()
     set(WIX_PATH_VALUE "")
 endif()
 
-set(SHA256_MSI_NAME "SHA256-Shell-Extension-${PROJECT_VERSION}-x64.msi")
 
 add_custom_target(installer
-    COMMAND "${CMAKE_COMMAND}" -E echo "Building ${SHA256_MSI_NAME}"
+
     COMMAND powershell -NoProfile -ExecutionPolicy Bypass
             -File "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build-msi.ps1"
             -BuildDir "$<TARGET_FILE_DIR:sha256shell>"
-            -OutputPath "${CMAKE_BINARY_DIR}/${SHA256_MSI_NAME}"
-            -Version "${PROJECT_VERSION}"
+            -OutputDirectory "${CMAKE_BINARY_DIR}"
             -WixPath "${WIX_PATH_VALUE}"
             -CertificatePath "${SHA256_SIGN_CERT}"
             -CertificatePassword "${SHA256_SIGN_PASSWORD}"
             -TimestampUrl "${SHA256_SIGN_TIMESTAMP}"
     DEPENDS sha256shell uninstall_ca
-    BYPRODUCTS "${CMAKE_BINARY_DIR}/${SHA256_MSI_NAME}"
+
     VERBATIM)

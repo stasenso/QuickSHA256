@@ -2,9 +2,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$BuildDir,
-    [Parameter(Mandatory = $true)]
-    [string]$OutputPath,
-    [string]$Version = '1.0.0',
+    [string]$OutputPath = '',
+    [string]$OutputDirectory = '',
+    [string]$Version = '',
     [string]$WixPath = '',
     [string]$CertificatePath = '',
     [string]$CertificatePassword = '',
@@ -86,6 +86,40 @@ function Sign-Artifact {
     if ($LASTEXITCODE -ne 0) {
         throw "Signing failed: $Path"
     }
+}
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        throw 'Git was not found. Install Git or specify -Version major.minor.patch.'
+    }
+    $root = Split-Path -Parent $PSScriptRoot
+    $tags = & git -C $root tag --merged HEAD --sort=-version:refname
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not read Git tags. Specify -Version when building outside a Git checkout.'
+    }
+    $releaseTags = @($tags | Where-Object { $_ -cmatch '^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' })
+    if ($releaseTags.Count -eq 0) {
+        throw 'No release tag reachable from HEAD. Fetch tags (git fetch --tags), create a vMAJOR.MINOR.PATCH tag, or specify -Version.'
+    }
+    $tag = $releaseTags | Sort-Object { [version]($_ -creplace '^v', '') } -Descending | Select-Object -First 1
+    $Version = $tag -creplace '^v', ''
+    Write-Host "Using installer version $Version from Git tag $tag"
+}
+if ($Version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+    throw "Invalid MSI version '$Version'. Expected major.minor.patch without suffixes."
+}
+$parts = $Version.Split('.')
+if ([decimal]$parts[0] -gt 255 -or [decimal]$parts[1] -gt 255 -or [decimal]$parts[2] -gt 65535) {
+    throw "MSI version '$Version' exceeds the limits 255.255.65535."
+}
+if ($OutputPath -and $OutputDirectory) {
+    throw 'Specify either -OutputPath or -OutputDirectory, not both.'
+}
+if (-not $OutputPath) {
+    if (-not $OutputDirectory) {
+        $OutputDirectory = $BuildDir
+    }
+    $OutputPath = Join-Path $OutputDirectory "SHA256-Shell-Extension-$Version-x64.msi"
 }
 
 $buildDirectory = (Resolve-Path $BuildDir).Path
